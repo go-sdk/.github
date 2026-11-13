@@ -18,6 +18,7 @@ keeps application entry points small.
 | [`certkit`](https://github.com/go-sdk/certkit)     | X.509 certificate and key store toolkit for parsing, merging, conversion, issuance, revocation checking, trust-root construction, and per-version TLS inspection including TLCP, supporting RSA, ECDSA, and SM2.                                                                   | `golang` `x509` `pki` `tls` `sm2`                                        | [Doc](https://pkg.go.dev/github.com/go-sdk/certkit)   |
 | [`weclawbot`](https://github.com/go-sdk/weclawbot) | Go SDK for the WeChat ClawBot HTTP JSON protocol, providing QR-code login, long-polling message updates, and text message sending.                                                                                                                                                 | `golang` `wechat` `clawbot` `qrcode` `long-polling`                      | [Doc](https://pkg.go.dev/github.com/go-sdk/weclawbot) |
 | [`qbot`](https://github.com/go-sdk/qbot)           | Go SDK for QQ bot private and group messaging, providing access token management, text message sending, and signed Webhook callbacks.                                                                                                                                              | `golang` `qq-bot` `chatbot` `webhook` `sdk`                              | [Doc](https://pkg.go.dev/github.com/go-sdk/qbot)      |
+| [`camoufox`](https://github.com/go-sdk/camoufox)   | Go SDK for connecting to a remote Camoufox Firefox browser, creating isolated sessions, and saving and restoring login state. Page operations use the native Playwright API. | `golang` `camoufox` `firefox` `playwright` `browser-automation` | [Doc](https://pkg.go.dev/github.com/go-sdk/camoufox) |
 | [`app`](https://github.com/go-sdk/app)             | Convention-based integration layer for `core`, `database`, `server`, and `taskkit`, including global configuration, database and Redis access, migration and bootstrap registration, transport and task registration, and process lifecycle.                                       | `golang` `application-framework` `bootstrap` `lifecycle` `configuration` | [Doc](https://pkg.go.dev/github.com/go-sdk/app)       |
 | [`example`](https://github.com/go-sdk/example)     | Reference application using `app`: Proto-driven PostgreSQL RBAC APIs, file routes, migrations, Docker Compose, generated Gateway bindings, and OpenAPI output.                                                                                                                     | `golang` `grpc` `rbac` `postgresql` `docker-compose`                     | [Doc](https://pkg.go.dev/github.com/go-sdk/example)   |
 
@@ -32,6 +33,7 @@ keeps application entry points small.
 | [`certkit`](https://github.com/go-sdk/certkit)     | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/certkit?include_prereleases&sort=semver&style=flat-square)   | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/certkit?style=flat-square)   |
 | [`weclawbot`](https://github.com/go-sdk/weclawbot) | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/weclawbot?include_prereleases&sort=semver&style=flat-square) | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/weclawbot?style=flat-square) |
 | [`qbot`](https://github.com/go-sdk/qbot)           | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/qbot?include_prereleases&sort=semver&style=flat-square)      | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/qbot?style=flat-square)      |
+| [`camoufox`](https://github.com/go-sdk/camoufox)   | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/camoufox?include_prereleases&sort=semver&style=flat-square)  | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/camoufox?style=flat-square)  |
 | [`app`](https://github.com/go-sdk/app)             | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/app?include_prereleases&sort=semver&style=flat-square)       | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/app?style=flat-square)       |
 
 ## Choose a Starting Point
@@ -53,6 +55,8 @@ keeps application entry points small.
   needs WeChat ClawBot integration via QR-code login, message polling, or text sending.
 - Add [`qbot`](https://github.com/go-sdk/qbot) to any stack when a service needs QQ bot
   integration via private or group text messaging and signed Webhook callbacks.
+- Use [`camoufox`](https://github.com/go-sdk/camoufox) when an application needs to
+  control a remote Camoufox browser with Playwright or reuse login state across sessions.
 
 ## Architecture
 
@@ -68,13 +72,15 @@ weclawbot ──> core
 
 qbot ──> core
 
+camoufox ──> core
+
 custom applications may also depend on core, database, or server directly
 ```
 
-`server` and `database` remain independent, and `taskkit`, `certkit`, `weclawbot`, and
-`qbot` depend only on `core`.
-`app` intentionally couples them with `core` for applications that prefer one
-standard startup and shutdown path.
+`server` and `database` remain independent. Within Go SDK, `taskkit`, `certkit`,
+`weclawbot`, `qbot`, and `camoufox` depend only on `core`.
+`app` assembles `core`, `database`, `server`, and `taskkit` to provide a standard
+startup and shutdown path.
 
 ## Getting Started
 
@@ -121,7 +127,13 @@ go get github.com/go-sdk/taskkit@latest
 go get github.com/go-sdk/certkit@latest
 go get github.com/go-sdk/weclawbot@latest
 go get github.com/go-sdk/qbot@latest
+go get github.com/go-sdk/camoufox@latest
 ```
+
+`camoufox` supports `linux/amd64` and `linux/arm64`. Install the matching Playwright
+driver on the client before connecting to a remote Camoufox server. See the
+[`camoufox` README](https://github.com/go-sdk/camoufox#readme) for driver setup,
+version compatibility, and session examples.
 
 ## Design Principles
 
@@ -159,6 +171,7 @@ Questions, ideas, and feedback are welcome in
 | [`certkit`](https://github.com/go-sdk/certkit)     | 统一的 X.509 证书工具包，支持证书、私钥、密钥库的解析、合并、转换、签发、吊销检查、信任根、TLS 分版本探测（含 TLCP），覆盖 RSA、ECDSA 和 SM2。                             | `golang` `x509` `pki` `tls` `sm2`                                        | [文档](https://pkg.go.dev/github.com/go-sdk/certkit)   |
 | [`weclawbot`](https://github.com/go-sdk/weclawbot) | 微信 ClawBot HTTP JSON 协议的 Go SDK，提供二维码登录、消息长轮询和文本消息发送。                                                                                           | `golang` `wechat` `clawbot` `qrcode` `long-polling`                      | [文档](https://pkg.go.dev/github.com/go-sdk/weclawbot) |
 | [`qbot`](https://github.com/go-sdk/qbot)           | QQ 机器人单聊和群聊的 Go SDK，提供 Access Token 管理、文本消息发送和 Webhook 验签接收。                                                                                    | `golang` `qq-bot` `chatbot` `webhook` `sdk`                              | [文档](https://pkg.go.dev/github.com/go-sdk/qbot)      |
+| [`camoufox`](https://github.com/go-sdk/camoufox)   | 用于连接远程 Camoufox Firefox 的 Go SDK，支持独立会话以及登录状态的保存和恢复，页面操作使用原生 Playwright API。 | `golang` `camoufox` `firefox` `playwright` `browser-automation` | [文档](https://pkg.go.dev/github.com/go-sdk/camoufox) |
 | [`app`](https://github.com/go-sdk/app)             | `core`、`database`、`server` 和 `taskkit` 的约定式整合层，统一全局配置、数据库与 Redis 访问、迁移与 Bootstrap、传输层与任务注册和进程生命周期。                            | `golang` `application-framework` `bootstrap` `lifecycle` `configuration` | [文档](https://pkg.go.dev/github.com/go-sdk/app)       |
 | [`example`](https://github.com/go-sdk/example)     | 基于 `app` 的完整参考项目，包含 Proto 驱动的 PostgreSQL RBAC API、文件路由、迁移、Docker Compose、Gateway 生成代码和 OpenAPI。                                             | `golang` `grpc` `rbac` `postgresql` `docker-compose`                     | [文档](https://pkg.go.dev/github.com/go-sdk/example)   |
 
@@ -173,6 +186,7 @@ Questions, ideas, and feedback are welcome in
 | [`certkit`](https://github.com/go-sdk/certkit)     | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/certkit?include_prereleases&sort=semver&style=flat-square)   | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/certkit?style=flat-square)   |
 | [`weclawbot`](https://github.com/go-sdk/weclawbot) | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/weclawbot?include_prereleases&sort=semver&style=flat-square) | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/weclawbot?style=flat-square) |
 | [`qbot`](https://github.com/go-sdk/qbot)           | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/qbot?include_prereleases&sort=semver&style=flat-square)      | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/qbot?style=flat-square)      |
+| [`camoufox`](https://github.com/go-sdk/camoufox)   | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/camoufox?include_prereleases&sort=semver&style=flat-square)  | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/camoufox?style=flat-square)  |
 | [`app`](https://github.com/go-sdk/app)             | ![GitHub Tag](https://img.shields.io/github/v/tag/go-sdk/app?include_prereleases&sort=semver&style=flat-square)       | ![GitHub last commit](https://img.shields.io/github/last-commit/go-sdk/app?style=flat-square)       |
 
 ## 如何选择
@@ -193,6 +207,8 @@ Questions, ideas, and feedback are welcome in
   [`weclawbot`](https://github.com/go-sdk/weclawbot)。
 - 需要通过单聊、群聊文本消息和 Webhook 验签接收接入 QQ 机器人时，加入
   [`qbot`](https://github.com/go-sdk/qbot)。
+- 需要通过 Playwright 操作远程 Camoufox 浏览器，或跨会话复用登录状态时，使用
+  [`camoufox`](https://github.com/go-sdk/camoufox)。
 
 ## 架构
 
@@ -208,11 +224,14 @@ weclawbot ──> core
 
 qbot ──> core
 
+camoufox ──> core
+
 自定义应用也可以直接依赖 core、database 或 server
 ```
 
-`server` 与 `database` 保持相互独立，`taskkit`、`certkit`、`weclawbot` 和 `qbot` 只依赖 `core`。
-`app` 则有意将它们与 `core` 整合，为应用提供统一的启动和停止链路。
+`server` 与 `database` 保持相互独立。在 Go SDK 的模块中，`taskkit`、`certkit`、
+`weclawbot`、`qbot` 和 `camoufox` 只依赖 `core`。
+`app` 整合 `core`、`database`、`server` 和 `taskkit`，为应用提供统一的启动和停止流程。
 
 ## 快速开始
 
@@ -256,7 +275,12 @@ go get github.com/go-sdk/taskkit@latest
 go get github.com/go-sdk/certkit@latest
 go get github.com/go-sdk/weclawbot@latest
 go get github.com/go-sdk/qbot@latest
+go get github.com/go-sdk/camoufox@latest
 ```
+
+`camoufox` 支持 `linux/amd64` 和 `linux/arm64`。连接远程 Camoufox 服务前，需要在客户端预装配套的
+Playwright 驱动。驱动准备、版本兼容要求和会话示例参见
+[`camoufox` README](https://github.com/go-sdk/camoufox#readme)。
 
 ## 设计原则
 
