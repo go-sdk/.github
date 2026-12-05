@@ -1,13 +1,13 @@
 # Go SDK 发布手册
 
-适用于 `go-sdk` 组织下九个独立的 Go SDK 仓库，以及最后同步依赖的 `example`。每次以实际的
+适用于 `go-sdk` 组织下八个独立的 Go SDK 仓库，以及最后同步依赖的 `example`。每次以实际的
 `go.mod`、远端分支和工作流为准，不复用上一轮的版本号、提交或 Run ID。
 
 ## 下次怎么引用
 
 全量发布时，可直接引用本文件并发送：
 
-> 按《Go SDK 发布手册》发布全部九个 SDK。把 Go 依赖升级到当前兼容的最新版本，授权所需的签名提交、打新 Tag、推送 `master` 和 Tag，以及由此触发的 CI、GitHub Release 和 `server` 的 Buf 发布。逐仓验收通过再继续。最后更新 `example` 两个 Go 模块的全部依赖，提交并推送 `master`，不打 Tag。遇到失败、范围冲突或需要破坏兼容时停下报告。
+> 按《Go SDK 发布手册》发布全部八个 SDK。把 Go 依赖升级到当前兼容的最新版本，授权所需的签名提交、打新 Tag、推送 `master` 和 Tag，以及由此触发的 CI、GitHub Release 和 `server` 的 Buf 发布。逐仓验收通过再继续。最后更新 `example` 两个 Go 模块的全部依赖，提交并推送 `master`，不打 Tag。遇到失败、范围冲突或需要破坏兼容时停下报告。
 
 只处理示例时，可发送：
 
@@ -19,9 +19,9 @@
 
 全量发布默认严格串行，前一仓库通过验收后才处理下一仓库：
 
-`core` -> `database` -> `server` -> `taskkit` -> `app` -> `certkit` -> `camoufox` -> `qbot` -> `weclawbot` -> `example`（只推分支）
+`core` -> `database` -> `server` -> `taskkit` -> `app` -> `certkit` -> `camoufox` -> `qbot` -> `example`（只推分支）
 
-- `core` 不依赖其他组织内 Go 模块；`database`、`server`、`taskkit`、`certkit`、`camoufox`、`qbot`、`weclawbot` 各自依赖 `core`。
+- `core` 不依赖其他组织内 Go 模块；`database`、`server`、`taskkit`、`certkit`、`camoufox`、`qbot` 各自依赖 `core`。
 - `app` 依赖 `core`、`database`、`server` 和 `taskkit`。同级仓库之间没有依赖，默认顺序便于逐个验收和恢复。
 - `example` 根模块直接依赖 `app`、`core`、`database` 和 `server`，通过 `app` 间接依赖 `taskkit`；`pb` 子模块直接依赖 `server`。不为 `example` 或 `pb` 打 Tag。
 - 若依赖图发生变化，按各仓库实际 `go.mod` 重排。部分发布可复用已验收的上游版本；发现必须补发未授权的上游或循环依赖时，先停下确认，不扩大范围。
